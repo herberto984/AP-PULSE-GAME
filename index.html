@@ -1646,6 +1646,173 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
+
+        /* =====================================================
+           LAYOUT v2: cleaner, bigger, responsive (phone + computer)
+           ===================================================== */
+        html { -webkit-text-size-adjust: 100%; }
+        body { padding: 16px; align-items: flex-start; }
+        .splash-screen, .user-info-screen { height: 100vh; height: 100dvh; overflow-y: auto; }
+
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 26px;
+            gap: 18px;
+            min-height: calc(100vh - 32px);
+            min-height: calc(100dvh - 32px);
+            border-radius: 24px;
+        }
+        .app-container header {
+            border: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .app-container h1 { font-size: 2.3rem; }
+        .app-definition { font-size: 0.82rem; margin-top: 2px; }
+
+        /* One focused view at a time */
+        .view-levels header, .view-play header, .view-done header { display: none; }
+        .view-play #hud { display: none; }
+
+        /* ---------- HUD (single identity bar) ---------- */
+        .hud { grid-template-columns: auto 1fr auto; padding: 12px 16px; gap: 6px 14px; }
+        .hud-avatar { grid-row: 1 / span 2; width: 56px; height: 56px; font-size: 1.9rem; }
+        .hud-id { min-width: 0; }
+        .hud-name { font-weight: 900; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hud-sub { font-size: 0.78rem; font-weight: 700; color: #c7d2fe; }
+        .hud-sub .hud-lv { color: #fbbf24; font-weight: 900; letter-spacing: 0.5px; }
+        .hud-chips { grid-column: 3; grid-row: 1; flex-wrap: nowrap; align-items: center; justify-content: flex-end; }
+        .hud .xp-bar { grid-column: 2 / -1; grid-row: 2; height: 18px; }
+        .chip, .chip-btn { font-size: 0.8rem; padding: 4px 11px; white-space: nowrap; }
+
+        /* ---------- Home ---------- */
+        .home-screen { gap: 18px; padding: 0; }
+        .continue-btn { padding: 18px 22px; }
+        .continue-btn .cb-big { font-size: 1.15rem; }
+        .continue-btn .cb-small { font-size: 0.72rem; }
+        .module-select-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 8px 2px 12px; flex-grow: 0; }
+        .module-card-btn { padding: 20px 8px 14px; min-height: 150px; justify-content: center; gap: 6px; }
+        .module-card-btn .module-card-title { font-size: 2.8rem; line-height: 1; }
+        .module-card-btn .module-card-focus { font-size: 0.9rem; font-weight: 800; }
+        .module-card-btn .mc-count { font-size: 0.82rem; }
+        .module-card-btn .mc-bar { height: 8px; width: 78%; margin: 6px auto 0; }
+        .home-actions button { padding: 15px 8px; font-size: 1rem; }
+
+        /* ---------- Levels ---------- */
+        .level-screen { gap: 16px; }
+        .level-screen-header { display: flex; align-items: center; gap: 14px; border: 0; padding: 0; }
+        .level-screen-title { font-size: 1.6rem; }
+        .level-screen-focus { font-size: 0.9rem; }
+        .back-btn {
+            flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+            border: 2px solid #e2e8f0; border-bottom-width: 4px; background: #fff;
+            font-size: 1.2rem; font-weight: 900; color: #334155; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .back-btn:hover { border-color: #fbbf24; }
+        .back-btn:active { transform: translateY(2px); }
+        .level-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+        .level-btn { padding: 14px; min-height: 84px; }
+        .level-topic { font-size: 1rem; }
+        .level-label { font-size: 0.78rem; }
+
+        /* ---------- Playing a level (focus mode) ---------- */
+        .module-view { gap: 14px; }
+        .play-bar { display: flex; align-items: center; gap: 12px; }
+        .play-bar .pulse-tracker-vertical {
+            flex: 1; width: auto; height: 14px; gap: 6px;
+            border: 0; background: transparent; padding: 0; overflow: visible;
+        }
+        .step-tag {
+            font-size: 0 !important; border: 0 !important; border-radius: 99px !important;
+            background: #e2e8f0; flex: 1; height: 100%; transform: none !important;
+        }
+        .step-tag.active { background: #fbbf24 !important; }
+        .step-tag.ok { background: #22c55e !important; }
+        .step-tag.bad { background: #ef4444 !important; }
+        .qh-combo { font-size: 0.82rem; padding: 5px 12px; }
+        .qh-xp { font-size: 0.82rem; padding: 5px 12px; }
+        .speed-wrap { flex: 0 0 auto; height: 7px; margin-top: -6px; }
+        .module-info { flex-direction: column; gap: 1px; border: 0; padding: 0; }
+        #moduleName { font-size: 0.72rem; letter-spacing: 0.6px; text-transform: uppercase; color: #64748b; }
+        #stageName { font-size: 1.05rem; font-weight: 800; color: #0f172a; line-height: 1.3; }
+        .stage-card { padding: 20px; min-height: 0; }
+        .stage-title { font-size: 0.82rem; }
+        .stage-body { font-size: 1.08rem; line-height: 1.55; }
+        .option-btn { font-size: 1rem; padding: 16px; }
+        .interaction-area textarea { height: 150px; font-size: 1rem; }
+        .pulsy-bubble { font-size: 0.9rem; }
+
+        .controls { flex-direction: row; gap: 10px; }
+        #controlBar {
+            position: sticky; bottom: 0; z-index: 5;
+            justify-content: center;
+            padding: 12px 0 6px;
+            background: linear-gradient(to top, #fff 72%, rgba(255,255,255,0));
+        }
+        #controlBar .action-btn { flex: 0 1 440px; padding: 16px; font-size: 1.08rem; }
+
+        /* ---------- Completion ---------- */
+        .completion-screen { padding: 0; align-items: center; justify-content: flex-start; }
+        .completion-screen .controls { margin-top: 0; }
+        .congrats-card { width: 100%; max-width: 560px; padding: 26px 20px; margin: 0 auto 18px; }
+        .congrats-heading { font-size: 1.6rem; line-height: 1.2; }
+        .star-row { font-size: 3.2rem; }
+        .xp-breakdown { font-size: 0.95rem; }
+        .completion-screen .controls { width: 100%; max-width: 560px; flex-wrap: wrap; }
+        .completion-screen .controls .action-btn { flex: 1 1 220px; padding: 15px; font-size: 1.02rem; }
+
+        /* ---------- Overlays ---------- */
+        .game-sheet { max-width: 520px; padding: 22px 20px; }
+        @media (min-width: 640px) { .badge-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        /* ---------- Computer: two-column question screen ---------- */
+        @media (min-width: 860px) {
+            .learning-area {
+                display: grid;
+                grid-template-columns: 1fr 1.1fr;
+                grid-template-areas: "card opts" "card pulsy";
+                gap: 18px 26px;
+                align-items: start;
+                grid-template-rows: auto 1fr;
+            }
+            .stage-card { grid-area: card; position: sticky; top: 14px; min-height: 280px; padding: 26px; }
+            .interaction-area { grid-area: opts; }
+            .pulsy { grid-area: pulsy; margin-top: 0; align-self: start; }
+            .stage-body { font-size: 1.3rem; }
+            .stage-title { font-size: 0.9rem; }
+            .option-btn { font-size: 1.08rem; padding: 18px; }
+            .interaction-area textarea { height: 220px; }
+            #stageName { font-size: 1.2rem; }
+        }
+
+        /* ---------- Phone ---------- */
+        @media (max-width: 640px) {
+            body { padding: 0; }
+            .app-container {
+                padding: 14px 14px 18px; gap: 14px; border-radius: 0; box-shadow: none;
+                min-height: 100vh; min-height: 100dvh;
+            }
+            .app-container h1 { font-size: 1.9rem; }
+            .app-definition { font-size: 0.7rem; }
+            .module-select-list { grid-template-columns: 1fr 1fr; }
+            .module-card-btn:last-child { grid-column: 1 / -1; }
+            .module-card-btn { min-height: 130px; padding: 16px 8px 12px; }
+            .module-card-btn .module-card-title { font-size: 2.4rem; }
+            .level-list { grid-template-columns: 1fr; }
+            .hud { padding: 10px 12px; gap: 6px 10px; border-radius: 16px; }
+            .hud-avatar { width: 50px; height: 50px; font-size: 1.7rem; }
+            .chip, .chip-btn { padding: 4px 9px; font-size: 0.76rem; }
+            .stage-body { font-size: 1.02rem; }
+            .congrats-heading { font-size: 1.35rem; }
+            .completion-screen .controls { flex-direction: column; }
+            .game-sheet { padding: 18px 14px; }
+        }
+        @media (max-width: 360px) {
+            .hud-name { font-size: 0.92rem; }
+            .chip, .chip-btn { padding: 3px 7px; }
+        }
     </style>
 </head>
 <body>
@@ -1719,7 +1886,7 @@
 </div>
 
 <!-- 4. Main App Container -->
-<div class="app-container">
+<div class="app-container view-home" id="appContainer">
     <header>
         <h1>AP-PULSE</h1>
         <p class="app-definition">
@@ -1727,68 +1894,48 @@
         </p>
     </header>
 
-    <!-- User Profile Header Banner -->
-    <div id="userDisplayTag" class="user-display-tag hidden">
-        <span id="displayNameText">Mag-aaral: -</span>
-        <span id="displayClassText">Baitang & Pangkat: -</span>
-        <button type="button" class="student-logout-btn" onclick="logoutStudent()">Mag-logout</button>
-    </div>
-
-    <!-- Game HUD -->
+    <!-- Game HUD (profile + progress in one bar) -->
     <div id="hud" class="hud hidden">
-        <button type="button" class="hud-avatar" id="hudAvatar" onclick="openBadges()" title="Profile at mga badge">🦊</button>
-        <div class="hud-main">
-            <div class="hud-row"><span class="hud-rank" id="hudRank">🌱 Baguhan</span><span class="hud-lv" id="hudLv">LV 1</span></div>
-            <div class="xp-bar" id="hudXpBar"><div class="xp-fill" id="hudXpFill"></div><span class="xp-text" id="hudXpText">0 / 50 XP</span></div>
+        <button type="button" class="hud-avatar" id="hudAvatar" onclick="openBadges()" aria-label="Profile at mga badge">🦊</button>
+        <div class="hud-id">
+            <div class="hud-name" id="hudName">-</div>
+            <div class="hud-sub"><span id="hudRank">🌱 Baguhan</span> · <span class="hud-lv" id="hudLv">LV 1</span></div>
         </div>
         <div class="hud-chips">
-            <span class="chip" id="hudStreak">🔥 0 araw</span>
-            <span class="chip" id="hudStars">⭐ 0</span>
-            <button type="button" class="chip-btn" id="soundBtn" onclick="toggleSound()">🔊 Tunog</button>
+            <span class="chip" id="hudStreak" title="Araw na sunod-sunod">🔥 0</span>
+            <span class="chip" id="hudStars" title="Kabuuang bituin">⭐ 0</span>
+            <button type="button" class="chip-btn" id="soundBtn" onclick="toggleSound()" aria-label="Tunog">🔊</button>
         </div>
+        <div class="xp-bar" id="hudXpBar"><div class="xp-fill" id="hudXpFill"></div><span class="xp-text" id="hudXpText">0 / 50 XP</span></div>
     </div>
- 
+
     <!-- Vertical Home View Container -->
     <div id="homeScreen" class="home-screen">
         <button type="button" class="continue-btn hidden" id="continueBtn" onclick="continueQuest()"></button>
-        <h3 class="section-heading">🗺️ Mapa ng Pagkatuto: Pumili ng Modyul</h3>
         <div class="module-select-list" id="moduleSelectList"></div>
         <div class="home-actions">
             <button type="button" onclick="openLeaderboard()">🏆 Ranggo ng Klase</button>
-            <button type="button" onclick="openBadges()">🎖️ Mga Badge</button>
+            <button type="button" onclick="openBadges()">🎖️ Profile at Badge</button>
         </div>
-        <button type="button" class="home-admin-link" onclick="openAdminLogin()">🔒 Admin Portal (Guro)</button>
     </div>
 
     <!-- Level Selection Screen -->
     <div id="levelScreen" class="level-screen hidden">
         <div class="level-screen-header">
-            <div class="level-screen-title" id="levelModuleTitle">P - Probe</div>
-            <div class="level-screen-focus" id="levelModuleFocus">-</div>
+            <button type="button" class="back-btn" onclick="goHome()" aria-label="Bumalik sa home">←</button>
+            <div>
+                <div class="level-screen-title" id="levelModuleTitle">P - Probe</div>
+                <div class="level-screen-focus" id="levelModuleFocus">-</div>
+            </div>
         </div>
-        <h3 class="section-heading">Pumili ng Level:</h3>
         <div class="level-list" id="levelList"></div>
-        <div class="controls">
-            <button type="button" class="action-btn btn-secondary" onclick="goHome()">Bumalik sa Home</button>
-        </div>
     </div>
  
     <!-- Active Vertical Module View -->
     <div id="moduleView" class="module-view hidden">
         
-        <div class="module-info">
-            <span id="moduleName">Module 1</span>
-            <span id="stageName">Probe</span>
-        </div>
- 
-        <div class="quest-hud" id="questHud">
-            <div class="qh-combo" id="qhCombo">🔥 x0</div>
-            <div class="speed-wrap off" id="speedWrap" title="Sumagot nang mabilis para sa bonus XP"><div class="speed-bar" id="speedBar"></div></div>
-            <div class="qh-xp" id="qhXp">⚡ 0 XP</div>
-        </div>
-
-        <div class="module-content-grid">
-            <!-- Horizontal Tracker Bar: 1 to 5 Numbering -->
+        <div class="play-bar">
+            <button type="button" class="back-btn" onclick="exitLevel()" aria-label="Lumabas sa level">✕</button>
             <div class="pulse-tracker-vertical">
                 <span class="step-tag" id="tag-P">1</span>
                 <span class="step-tag" id="tag-U">2</span>
@@ -1796,7 +1943,17 @@
                 <span class="step-tag" id="tag-S">4</span>
                 <span class="step-tag" id="tag-E">5</span>
             </div>
- 
+            <div class="qh-combo" id="qhCombo">🔥 x0</div>
+            <div class="qh-xp" id="qhXp">⚡ 0 XP</div>
+        </div>
+        <div class="speed-wrap off" id="speedWrap" title="Sumagot nang mabilis para sa bonus XP"><div class="speed-bar" id="speedBar"></div></div>
+
+        <div class="module-info">
+            <span id="moduleName">Module 1</span>
+            <span id="stageName">Probe</span>
+        </div>
+
+        <div class="module-content-grid">
             <!-- Learning and Interaction Column -->
             <div class="vertical-stage-area">
                 <div id="learningArea" class="learning-area">
@@ -1817,15 +1974,12 @@
  
         <div class="controls" id="controlBar">
             <button type="button" class="action-btn" id="nextStepBtn" onclick="advanceStep()">Magpatuloy</button>
-            <button type="button" class="action-btn btn-secondary" onclick="goLevels()">Bumalik sa mga Level</button>
         </div>
     </div>
 
     <!-- Completion Screen -->
     <div id="completionArea" class="completion-screen hidden">
         <div class="congrats-card">
-            <div class="congrats-badge">✓</div>
-            <div class="congrats-subtext">PAGBATI!</div>
             <div class="congrats-heading" id="congratsHeading">MAHUSAY NA PAGGANAP!</div>
             <p id="completionSummary">Matagumpay mong natapos ang modyul na ito sa AP-PULSE.</p>
             <div class="star-row" id="starRow"></div>
@@ -1834,12 +1988,9 @@
             <p id="saveStatus" class="sync-status"></p>
         </div>
 
-        <p class="completion-encouragement">Ipagpatuloy ang pag-aaral upang lalong mapalawak ang iyong kaalaman at kritikal na pag-iisip.</p>
-
         <div class="controls">
             <button type="button" class="action-btn" id="nextModuleBtn" onclick="nextModule()">Susunod na Level</button>
             <button type="button" class="action-btn btn-secondary" onclick="goLevels()">Pumili ng Level</button>
-            <button type="button" class="action-btn btn-secondary" onclick="goHome()">Pangunahing Menu</button>
         </div>
     </div>
 </div>
@@ -2247,9 +2398,6 @@
     }
 
     function showStudentBanner() {
-        document.getElementById("displayNameText").textContent = `👤 ${studentInfo.name}`;
-        document.getElementById("displayClassText").textContent = `🏫 ${studentInfo.grade} - ${studentInfo.section}`;
-        document.getElementById("userDisplayTag").classList.remove("hidden");
         initGameForStudent();
     }
 
@@ -2308,7 +2456,6 @@
         completedLevels.clear();
         resetGameView();
         currentAnswers = [];
-        document.getElementById("userDisplayTag").classList.add("hidden");
         ["studentName", "studentGrade", "studentSection"].forEach(id => document.getElementById(id).value = "");
         goHome();
         document.getElementById("userInfoScreen").classList.remove("hidden");
@@ -2759,6 +2906,16 @@
         });
     }
 
+    function setView(v) {
+        document.getElementById("appContainer").className = "app-container view-" + v;
+        window.scrollTo(0, 0);
+    }
+
+    function exitLevel() {
+        if (currentStepIdx > 0 && !confirm("Lumabas sa level? Mawawala ang progreso mo sa level na ito.")) return;
+        goLevels();
+    }
+
     function hideAllViews() {
         homeScreenEl.classList.add("hidden");
         levelScreenEl.classList.add("hidden");
@@ -2770,6 +2927,7 @@
     function openModule(idx) {
         currentModuleIdx = idx;
         hideAllViews();
+        setView("levels");
         levelScreenEl.classList.remove("hidden");
         renderLevelList();
     }
@@ -2837,6 +2995,7 @@
         currentStepIdx = 0;
         currentAnswers = [];
         hideAllViews();
+        setView("play");
         moduleViewEl.classList.remove("hidden");
         learningAreaEl.classList.remove("hidden");
         gameOnStartLevel();
@@ -2845,6 +3004,7 @@
 
     function goHome() {
         hideAllViews();
+        setView("home");
         homeScreenEl.classList.remove("hidden");
         updateHome();
         updateHud();
@@ -2864,7 +3024,7 @@
 
         moduleNameEl.textContent = `${mod.title} · LEVEL ${currentLevelIdx + 1}`;
         stageNameEl.textContent = level.topic;
-        cognitiveFocusEl.textContent = `Tanong ${currentStepIdx + 1} sa ${QUESTIONS_PER_LEVEL} · ${mod.focus}`;
+        cognitiveFocusEl.textContent = `Tanong ${currentStepIdx + 1} sa ${QUESTIONS_PER_LEVEL}`;
         cognitiveFocusEl.style.color = activeColor;
         stageCardEl.style.borderTopColor = activeColor;
         stageContentEl.textContent = stageData.content;
@@ -2945,6 +3105,7 @@
     function showLevelCompletion() {
         const mod = modules[currentModuleIdx];
         hideAllViews();
+        setView("done");
         completionAreaEl.classList.remove("hidden");
         const res = finalizeRun();
 
@@ -2953,8 +3114,8 @@
         saveStatusEl.classList.remove("error");
         saveStatusEl.textContent = saved ? "Ipinapadala ang iyong mga sagot sa guro..." : "";
 
-        congratsHeadingEl.textContent = `NATAPOS ANG LEVEL ${currentLevelIdx + 1} NG ${mod.title}! 🎉`;
-        let summary = `Paksa: ${mod.levels[currentLevelIdx].topic}.`;
+        congratsHeadingEl.textContent = `Level ${currentLevelIdx + 1} Tapos Na! 🎉`;
+        let summary = `${mod.title} · ${mod.levels[currentLevelIdx].topic}.`;
         const choices = currentAnswers.filter(a => a.type === "choice");
         if (choices.length > 0) {
             const correctCount = choices.filter(a => a.correct).length;
@@ -3303,13 +3464,14 @@
         hud.classList.remove("hidden");
         const xp = totalXp(), L = levelFromXp(xp), lo = xpForLevel(L), hi = xpForLevel(L + 1), r = rankFor(L);
         document.getElementById("hudAvatar").textContent = gameState.avatar;
+        document.getElementById("hudName").textContent = studentInfo.name;
         document.getElementById("hudRank").textContent = `${r.icon} ${r.name}`;
         document.getElementById("hudLv").textContent = `LV ${L}`;
         document.getElementById("hudXpFill").style.width = Math.min(100, ((xp - lo) / (hi - lo)) * 100) + "%";
-        document.getElementById("hudXpText").textContent = `${xp - lo} / ${hi - lo} XP · Kabuuan ${xp}`;
-        document.getElementById("hudStreak").textContent = `🔥 ${currentStreak()} araw`;
+        document.getElementById("hudXpText").textContent = `${xp - lo} / ${hi - lo} XP`;
+        document.getElementById("hudStreak").textContent = `🔥 ${currentStreak()}`;
         document.getElementById("hudStars").textContent = `⭐ ${totalStars()}`;
-        document.getElementById("soundBtn").textContent = muted ? "🔇 Tahimik" : "🔊 Tunog";
+        document.getElementById("soundBtn").textContent = muted ? "🔇" : "🔊";
         if (hudShownXp !== null && xp !== hudShownXp) bump(document.getElementById("hudXpBar"));
         hudShownXp = xp;
     }
@@ -3374,7 +3536,8 @@
     }
     function updateQuestHud() {
         const c = document.getElementById("qhCombo");
-        c.textContent = run.combo >= 2 ? `🔥 COMBO x${run.combo}` : "🔥 x0";
+        c.textContent = run.combo >= 2 ? `🔥 COMBO x${run.combo}` : "";
+        c.style.display = run.combo >= 2 ? "" : "none";
         c.classList.toggle("hot", run.combo >= 2);
         const x = document.getElementById("qhXp");
         x.textContent = `⚡ ${run.xp} XP`;
@@ -3419,6 +3582,7 @@
 
     function gameOnRenderStage(stageData) {
         stepChecked = false;
+        window.scrollTo(0, 0);
         const last = currentStepIdx === QUESTIONS_PER_LEVEL - 1;
         updateTracker();
         updateQuestHud();
@@ -3639,7 +3803,8 @@
                     <span class="bt-name">${escapeHtml(b.name)}</span>
                     <div class="badge-desc">${escapeHtml(b.desc)}</div>
                 </div>`).join("")}</div>
-            <button type="button" class="action-btn gs-close" onclick="closeOverlay()">Isara</button>`);
+            <button type="button" class="action-btn gs-close" onclick="closeOverlay()">Isara</button>
+            <button type="button" class="action-btn btn-secondary" style="margin-top:10px" onclick="closeOverlay(); logoutStudent()">Mag-logout</button>`);
     }
 
     async function openLeaderboard() {
