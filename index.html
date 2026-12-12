@@ -970,6 +970,12 @@
             color: #475569;
         }
 
+        .admin-portal .group-stats {
+            float: right;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #475569;
+        }
         .admin-portal .group-count {
             float: right;
             font-size: 0.75rem;
@@ -2074,9 +2080,26 @@
                     <option value="2">Level 2</option>
                     <option value="3">Level 3</option>
                 </select>
+                <select id="filterClass" class="select-field" onchange="filterRecords()">
+                    <option value="ALL">Lahat ng Baitang at Pangkat</option>
+                </select>
+                <select id="filterStatus" class="select-field" onchange="filterRecords()">
+                    <option value="ALL">Lahat ng Status</option>
+                    <option value="Kumpleto">Kumpleto</option>
+                    <option value="May Rebisyon">May Rebisyon</option>
+                    <option value="Para sa Pagmamarka">Para sa Pagmamarka</option>
+                </select>
+                <select id="groupRecords" class="select-field" onchange="filterRecords()" title="Paano pangkatin ang mga rekord">
+                    <option value="module">Pangkatin: Ayon sa Modyul at Level</option>
+                    <option value="class">Pangkatin: Ayon sa Baitang at Pangkat</option>
+                    <option value="student">Pangkatin: Ayon sa Mag-aaral</option>
+                    <option value="status">Pangkatin: Ayon sa Status</option>
+                    <option value="none">Pangkatin: Walang Pagpapangkat</option>
+                </select>
                 <select id="sortRecords" class="select-field" onchange="filterRecords()">
                     <option value="module">Ayusin: Ayon sa Modyul at Level</option>
                     <option value="name">Ayusin: Ayon sa Pangalan</option>
+                    <option value="class">Ayusin: Ayon sa Baitang at Pangkat</option>
                     <option value="recent">Ayusin: Pinakabagong Natapos</option>
                     <option value="score">Ayusin: Pinakamataas na Marka</option>
                 </select>
@@ -2091,7 +2114,8 @@
                     <option value="done">Natapos na ang napiling Modyul/Level</option>
                     <option value="notdone">Hindi pa natatapos ang napiling Modyul/Level</option>
                 </select>
-                <button type="button" class="btn btn-export" onclick="exportCSV()">📁 Export to CSV</button>
+                <button type="button" class="btn btn-export" onclick="exportCSV()">📁 Export (Lahat)</button>
+                <button type="button" class="btn btn-export" onclick="exportCSV(true)" title="I-export lamang ang mga rekord na lumalabas ngayon sa talahanayan">📁 Export (Nasa Filter)</button>
             </div>
         </div>
 
@@ -2485,96 +2509,91 @@
                 {
                     topic: "Paglaganap ng Maling Impormasyon at Disimpormasyon sa Social Media",
                     questions: [
-                        C("Ano ang pagkakaiba ng misinformation at disinformation?", [
-                            "Pareho lamang sila at walang pagkakaiba.",
-                            "Ang misinformation ay maling impormasyong naipakalat nang hindi sinasadya, habang ang disinformation ay sinadyang ipakalat upang manlinlang.",
-                            "Ang disinformation ay laging totoo ngunit kulang lamang sa detalye."
-                        ], 1),
-                        C("Nakakita ka ng post: 'BREAKING: Walang pasok bukas sa buong bansa!' na walang nakalagay na pinagmulan. Ano ang unang dapat mong gawin?", [
-                            "I-share agad sa lahat ng group chat upang malaman ng iba.",
-                            "Suriin muna sa opisyal na pahina ng DepEd o ng lokal na pamahalaan bago maniwala o magbahagi.",
-                            "Paniwalaan agad dahil marami nang nag-share nito."
-                        ], 1),
-                        C("Bakit mabilis kumalat ang maling impormasyon sa social media?", [
-                            "Dahil itinatampok ng mga algorithm ang mga post na maraming reaksiyon, at kadalasang mas nakakukuha ng atensiyon ang nakagugulat na balita.",
-                            "Dahil lahat ng post sa social media ay sinusuri muna ng pamahalaan bago ilabas.",
-                            "Dahil kakaunti lamang ang gumagamit ng social media sa bansa."
+                        C("Sitwasyon: Nag-post si Karla ng 'Libreng bigas daw sa barangay hall bukas!' Mali pala ang petsang nabasa niya sa group chat at wala siyang balak manlinlang. Anong uri ito ng maling impormasyon at bakit?", [
+                            "Misinformation, dahil mali ang detalye ngunit walang balak na manlinlang ang nagbahagi nito.",
+                            "Disimpormasyon, dahil mali ang detalye at sadyang ipinakalat ito upang lituhin ang mga tao.",
+                            "Totoong impormasyon, dahil may ipinamimigay namang bigas kahit iba ang petsang nabanggit."
                         ], 0),
-                        C("Alin ang palatandaan na maaaring pekeng balita ang isang artikulo?", [
-                            "May malinaw na may-akda, petsa, at mga mapagkakatiwalaang sanggunian.",
-                            "Iniulat din ito ng iba pang kilala at mapagkakatiwalaang news organization.",
-                            "Labis na emosyonal o nakagugulat ang pamagat, walang petsa o may-akda, at kakaiba ang website."
+                        C("Sitwasyon: Isang bagong Facebook page ang nagbayad para lumabas sa maraming feed ang post na 'lunas sa dengue ang dahon ng ___' at ibinebenta nila ang produktong ito. Alin ang tamang pagsusuri?", [
+                            "Misinformation, dahil mali ang lunas ngunit hindi alam ng page na walang batayan ang post.",
+                            "Disimpormasyon, dahil mali ang lunas at sadyang ipinakalat ito upang makabenta ng produkto.",
+                            "Totoong impormasyon, dahil maraming nakakita at nag-react kaya masasabing may katotohanan ito."
+                        ], 1),
+                        C("Sitwasyon: May kaklase kang nag-share ng screenshot na 'pumanaw na raw ang sikat na artista.' Walang link at petsa, at ibang pangalan ang nasa logo ng news site. Ano ang dapat mong gawin at bakit?", [
+                            "I-share agad sa group chat, dahil mas mabuting maunahan ang iba sa pagpapaalam ng mahalagang balita.",
+                            "Paniwalaan ito agad, dahil ang kalakip na screenshot ay sapat nang patunay na totoo ang balita.",
+                            "Huwag munang i-share at hanapin sa news site, dahil kulang ito sa palatandaan ng tunay na ulat."
                         ], 2),
-                        C("Ano ang posibleng epekto ng malawakang disimpormasyon sa isang demokratikong lipunan?", [
-                            "Nagiging mas matalino ang pagpapasya ng mga botante.",
-                            "Nalilinlang ang mamamayan, lumalalim ang pagkakahati-hati, at humihina ang tiwala sa mga institusyon.",
-                            "Wala itong epekto dahil hindi naniniwala ang tao sa social media."
-                        ], 1)
+                        C("Sitwasyon: Habang may bagyo, tatlong post ang lumabas sa feed mo. Alin ang tunay na impormasyon at bakit?", [
+                            "'Sabi ng pinsan ko, aabot sa bubong ang baha,' dahil galing ito sa taong may kakilala roon mismo.",
+                            "'Nag-isyu ang PAGASA ng rainfall warning ngayong 8 PM,' dahil galing ito sa ahensiya ng gobyerno.",
+                            "'Mas mabilis daw bumaha kapag Biyernes,' dahil paulit-ulit itong ibinabahagi ng maraming tao."
+                        ], 1),
+                        C("Sitwasyon: Bago ang eleksiyon sa barangay, kumalat ang edited na video na nagsasabing nandaya ang isang kandidato. Nagalit ang marami at nawalan ng tiwala sa halalan. Ano ang epekto ng disimpormasyong ito?", [
+                            "Nalilinlang ang mga botante at humihina ang tiwala sa halalan, dahil mali ang batayan ng galit.",
+                            "Mas nagiging maalam ang mga botante, dahil napapanood nila ang lahat ng panig bago sila magpasya.",
+                            "Hindi ito makaaapekto sa halalan, dahil kaunti ang naniniwala sa mga video na galing sa social media."
+                        ], 0)
                     ]
                 },
                 {
                     topic: "Mga Suliraning Pangkapaligiran sa Pamayanan: Sanhi at Epekto",
                     questions: [
-                        C("Alin ang pangunahing sanhi ng pagbabara ng mga kanal at estero sa maraming pamayanan sa lungsod?", [
-                            "Maling pagtatapon ng basura, lalo na ng plastik.",
-                            "Pagdami ng mga puno sa tabi ng kalsada.",
-                            "Malakas na ihip ng hangin tuwing tag-araw."
-                        ], 0),
-                        C("Ano ang epekto ng illegal logging o labis na pagputol ng mga puno sa kabundukan?", [
-                            "Lalong lumalamig ang klima ng pamayanan.",
-                            "Pagguho ng lupa at mabilis na pagbaha dahil wala nang ugat na humahawak sa lupa at sumisipsip ng tubig.",
-                            "Pagdami ng mga hayop sa kagubatan."
-                        ], 1),
-                        C("Sitwasyon: Makapal ang usok mula sa mga sasakyan, pabrika, at pagsusunog ng basura sa inyong lugar. Anong suliraning pangkapaligiran ito?", [
-                            "Polusyon sa tubig.",
-                            "Pagguho ng lupa (soil erosion).",
-                            "Polusyon sa hangin na maaaring magdulot ng sakit sa baga at paghinga."
+                        C("Sitwasyon: Tuwing malakas ang ulan, umaapaw ang estero sa tapat ng bahay nina Mario at puno ito ng plastik na bote at supot. Ano ang pangunahing sanhi ng pag-apaw at bakit?", [
+                            "Mga puno sa tabing-daan, dahil hinaharangan ng mga ito ang tubig kaya naiipon ito sa estero.",
+                            "Malakas na ihip ng hangin, dahil itinutulak nito pabalik ang tubig kaya umaapaw sa mga kalsada.",
+                            "Maling pagtatapon ng basura, dahil bumabara ito sa daluyan kaya hindi makadaloy ang tubig-ulan."
                         ], 2),
-                        C("Bakit nagiging sanhi ng polusyon sa ilog ang pagtatapon ng dumi mula sa kabahayan at pabrika nang walang tamang treatment?", [
-                            "Dahil nakalalason ito sa mga isda at iba pang buhay sa tubig at nagpaparumi sa tubig na ginagamit ng tao.",
-                            "Dahil nagiging mas malinis ang tubig kapag nahahaluan ng dumi.",
-                            "Dahil dumarami ang isda kapag maraming dumi sa ilog."
+                        C("Sitwasyon: Pinutol ng mga illegal logger ang maraming puno sa bundok ng Barangay San Isidro. Matapos ang ilang araw na ulan, gumuho ang lupa at bumaha sa ibaba. Ano ang tamang paliwanag?", [
+                            "Nawala ang ugat na humahawak sa lupa, kaya gumuho ito at mabilis na bumaba ang tubig.",
+                            "Dumami ang hayop sa gubat, kaya gumalaw ang lupa at nagdulot ng pagguho at pagbaha roon.",
+                            "Lumamig ang klima dahil sa pagputol ng puno, kaya lumambot ang lupa at kusang gumuho ito."
                         ], 0),
-                        C("Alin ang pinakamahusay na naglalarawan sa ugnayan ng tao at mga suliraning pangkapaligiran?", [
-                            "Ang kalikasan lamang ang sanhi ng lahat ng suliraning pangkapaligiran.",
-                            "Maraming suliraning pangkapaligiran ang bunga ng gawain ng tao, kaya may pananagutan din ang tao sa paglutas nito.",
-                            "Walang magagawa ang tao upang malutas ang mga suliraning ito."
+                        C("Sitwasyon: Itim ang usok ng mga lumang jeep, may nagsusunog ng basura sa tabi ng paaralan, at madalas umubo ang mga estudyante. Anong suliranin at epekto ang ipinapakita nito?", [
+                            "Polusyon sa tubig, dahil bumabagsak ang usok sa ilog kaya nagdudulot ito ng sakit sa balat at ubo.",
+                            "Polusyon sa hangin, dahil nalalanghap ang usok at maaari itong magdulot ng sakit sa paghinga.",
+                            "Polusyon sa lupa, dahil naiipon ang usok sa tinataniman kaya nagdudulot ito ng sakit sa baga."
+                        ], 1),
+                        C("Sitwasyon: Tuloy-tuloy na nagtatapon ng maruming tubig na walang treatment ang isang pabrika sa tabi ng ilog. Makalipas ang ilang linggo, nagkalat ang patay na isda at nagkasakit ang mga naliligo. Bakit ito nangyari?", [
+                            "Lumakas ang agos ng ilog dahil sa dagdag na tubig, kaya natangay at namatay ang isda.",
+                            "Dumami nang labis ang isda sa ilog, kaya nagkulang ang pagkain at hangin ng mga isda.",
+                            "Nalason ng kemikal at dumi ang tubig, kaya namatay ang isda at nahawa ang mga tao."
+                        ], 2),
+                        C("Sitwasyon: May nagsabing 'Kalikasan ang may kasalanan sa lahat ng baha at polusyon, kaya wala tayong magagawa.' Alin ang pinakamatibay na tugon dito?", [
+                            "Tama siya, dahil ang kalikasan ang pinagmumulan ng lahat ng suliranin kaya hindi na kailangang kumilos ng tao.",
+                            "Mali siya, dahil maraming suliranin ang bunga ng gawain ng tao kaya may magagawa ang tao para lutasin ito.",
+                            "Tama siya, dahil likas na bahagi ng pamayanan ang baha at polusyon kaya wala nang tulong na maibibigay ng tao."
                         ], 1)
                     ]
                 },
                 {
                     topic: "Mga Hamon na Kinakaharap ng mga Kabataang Pilipino sa Kasalukuyan",
                     questions: [
-                        C("Alin ang itinuturing na hamon sa kalusugang pangkaisipan (mental health) ng kabataan ngayon?", [
-                            "Labis na pressure sa pag-aaral, cyberbullying, at pagkukumpara ng sarili sa iba sa social media.",
-                            "Pagkakaroon ng sapat na tulog at pahinga.",
-                            "Pagsali sa mga isports at gawaing pampaaralan."
+                        C("Sitwasyon: Laging puyat si Ben sa paglalaro at pag-scroll sa social media. Bumaba ang marka niya at madalas siyang antukin sa klase. Anong hamon at epekto ang makikita rito?", [
+                            "Kakulangan sa gadgets, dahil nahihirapan siyang mag-aral kaya bumababa ang marka at nawawalan ng gana.",
+                            "Labis na paggamit ng gadgets, dahil nagagambala nito ang tulog at pag-aaral kaya bumababa ang marka.",
+                            "Labis na pahinga, dahil nagiging mabagal ang isip niya kaya bumababa ang marka at lagi siyang inaantok."
+                        ], 1),
+                        C("Sitwasyon: Si Lea, 16 anyos, ay huminto sa pag-aaral nang mabuntis at kinailangang mag-alaga ng sanggol. Bakit hamon ito para sa kabataan?", [
+                            "Nadaragdagan ang oportunidad ng kabataan, dahil maaga silang natututong magtrabaho at kumita.",
+                            "Hindi ito hamon, dahil karaniwan na ito sa kabataan at hindi apektado ang kanilang kinabukasan.",
+                            "Naaantala ang pag-aaral at nalalagay sa panganib ang kalusugan ng ina at sanggol sa murang edad."
+                        ], 2),
+                        C("Sitwasyon: Tumigil si Jun, 15 anyos, sa pag-aaral upang magbenta ng gulay at makatulong sa gastusin ng pamilya. Anong suliranin ang ipinapakita nito?", [
+                            "Kahirapan, dahil napipilitan ang kabataang isantabi ang pag-aaral para matulungan ang pamilya.",
+                            "Labis na oportunidad, dahil nahihirapan ang kabataang pumili kung mag-aaral o magtatrabaho.",
+                            "Kawalan ng interes, dahil kusang ayaw mag-aral ng kabataan at walang kinalaman ang pamilya niya."
                         ], 0),
-                        C("Ano ang posibleng epekto ng labis na paggamit ng gadgets at social media sa kabataan?", [
-                            "Laging bumubuti ang marka at kalusugan.",
-                            "Pagkagambala sa pag-aaral, kakulangan sa tulog, at pagbaba ng harapang pakikisalamuha.",
-                            "Wala itong anumang epekto."
-                        ], 1),
-                        C("Bakit itinuturing na hamon ang maagang pagbubuntis (teenage pregnancy)?", [
-                            "Dahil karaniwan na lamang ito at walang dapat ikabahala.",
-                            "Dahil maaari nitong maantala ang pag-aaral at maglagay sa panganib sa kalusugan ng ina at ng sanggol.",
-                            "Dahil nagpapataas ito ng kita ng pamilya."
-                        ], 1),
-                        C("Maraming kabataan ang hindi makapagpatuloy ng pag-aaral dahil kailangan nilang tumulong sa kita ng pamilya. Anong suliranin ang ipinakikita nito?", [
-                            "Kahirapan bilang hadlang sa edukasyon.",
-                            "Labis na dami ng oportunidad para sa kabataan.",
-                            "Kawalan ng interes sa pag-aaral lamang."
+                        C("Sitwasyon: Napansin ng guro na ilang estudyante ang nalululong sa online sabong at nangungutang pa para makapaglaro. Ano ang pinakaangkop na pagtugon at bakit?", [
+                            "Gabayan sila ng pamilya, paaralan, at pamahalaan, dahil mahirap umalis sa bisyo nang mag-isa.",
+                            "Hayaan sila, dahil sariling desisyon nila ang paglalaro at hindi dapat pakialaman ng iba.",
+                            "Parusahan sila sa harap ng klase, dahil takot ang pinakamabilis na paraan para huminto sila."
                         ], 0),
-                        C("Ano ang ipinahihiwatig ng pagdami ng kabataang nalululong sa online gambling, bisyo, o mapanganib na gawain?", [
-                            "Hindi na kailangang bigyang-pansin ito.",
-                            "Kailangan ang sama-samang paggabay ng pamilya, paaralan, at pamahalaan upang maprotektahan ang kabataan.",
-                            "Ang kabataan lamang ang may pananagutan at walang dapat tumulong sa kanila."
-                        ], 1),
-                        C("Alin ang pinakamainam na gawin ng kabataang nakararanas ng matinding stress o kalungkutan?", [
-                            "Itago ito at huwag kausapin ang sinuman.",
-                            "Lumapit sa mapagkakatiwalaang kaibigan, magulang, guro, o guidance counselor upang makakuha ng suporta.",
-                            "Gumamit ng bisyo upang makalimot."
-                        ], 1)
+                        C("Sitwasyon: Lagi nang malungkot at tahimik si Ana dahil kinukumpara niya ang sarili sa mga 'perfect' na post ng iba online. Ano ang pinakamainam na gawin niya at bakit?", [
+                            "Itago ang nararamdaman, dahil kusang mawawala ito kapag hindi na niya pinag-uusapan pa.",
+                            "Lumayo sa mga kaibigan, dahil mas ligtas siya kapag mag-isa kaysa makinig ng payo nila.",
+                            "Lumapit sa guro, magulang, o counselor, dahil gumagaan ang loob kapag may nakikinig."
+                        ], 2)
                     ]
                 }
             ]
@@ -2589,31 +2608,31 @@
                 {
                     topic: "Karapatang Pantao: Mga Uri, Batayan, at Kahalagahan sa Lipunan",
                     questions: [
-                        T("Ano ang karapatang pantao? Ipaliwanag ito sa sarili mong salita."),
-                        T("Ibigay at ipaliwanag ang mga uri ng karapatang pantao (hal. karapatang sibil, pampolitika, panlipunan, pangkabuhayan, at pangkultura). Magbigay ng halimbawa sa bawat isa."),
-                        T("Ano-ano ang mga batayan o dokumentong nagtatakda ng karapatang pantao, gaya ng Universal Declaration of Human Rights (1948) at ng Bill of Rights (Artikulo III) ng 1987 Saligang Batas? Ipaliwanag ang kahalagahan ng mga ito."),
-                        T("Bakit sinasabing ang karapatang pantao ay likas (inherent), pangkalahatan (universal), at hindi maaaring alisin (inalienable)?"),
-                        T("Bakit mahalaga ang paggalang sa karapatang pantao sa pagkakaroon ng mapayapa at makatarungang lipunan?")
+                        T("Sitwasyon: Pinagbawalang pumasok sa computer shop si Mika, 14 anyos, dahil 'anak lang siya ng tindera sa palengke.' Anong karapatang pantao ang nalalabag? Ipaliwanag kung bakit ito mali, batay sa pagiging likas at pangkalahatan ng karapatang pantao."),
+                        T("Sitwasyon: Apat na pangyayari sa isang barangay: (a) pinigilang bumoto si Mang Ben; (b) tinanggihan ang pamilya ni Aling Rosa sa health center; (c) hindi tama ang pasahod sa mga manggagawa sa palengke; (d) pinagbawalan ang mga katutubo na isagawa ang kanilang ritwal. Tukuyin kung anong uri ng karapatan (sibil, pampolitika, panlipunan, pangkabuhayan, o pangkultura) ang nalabag sa bawat isa at ipaliwanag."),
+                        T("Sitwasyon: Inaresto si Jomar nang walang warrant at hindi pinayagang makausap ang abogado. Anong batayan o dokumento (hal. Bill of Rights ng 1987 Saligang Batas o Universal Declaration of Human Rights) ang nagpoprotekta sa kanya? Ipaliwanag ang kahalagahan ng mga ito."),
+                        T("Sitwasyon: Sabi ng isang kakilala mo: 'Pribilehiyo lang ang karapatang pantao na ibinibigay ng gobyerno sa mabubuting tao; kapag nagkasala ka, wala ka nang karapatan.' Sang-ayon ka ba? Ipaliwanag gamit ang konsepto na likas, pangkalahatan, at hindi maaaring alisin."),
+                        T("Sitwasyon: Ihambing ang dalawang barangay: sa una, iginagalang ang karapatan ng lahat at may patas na pagdinig sa reklamo; sa ikalawa, madalas ang pang-aabuso at walang pananagutan. Alin ang mas mapayapa at makatarungan? Ipaliwanag kung bakit mahalaga ang paggalang sa karapatang pantao.")
                     ]
                 },
                 {
                     topic: "Gender Equality at mga Isyung Kaugnay ng Diskriminasyon",
                     questions: [
-                        T("Ano ang pagkakaiba ng sex at gender? Ipaliwanag."),
-                        T("Ano ang ibig sabihin ng gender equality o pagkakapantay-pantay ng kasarian?"),
-                        T("Magbigay ng mga halimbawa ng diskriminasyong batay sa kasarian sa tahanan, paaralan, o trabaho."),
-                        T("Paano pinoprotektahan ng mga batas tulad ng Magna Carta of Women (RA 9710) at Safe Spaces Act (RA 11313) ang mga tao laban sa diskriminasyon at harassment?"),
-                        T("Paano nakaaapekto ang gender stereotypes (hal. trabahong 'panlalaki' o 'pambabae') sa mga pagpili at oportunidad ng isang tao?")
+                        T("Sitwasyon: Sabi ng guro, 'Sa Home Economics, babae lang ang magluluto; ang mga lalaki ay sa Industrial Arts.' Ipaliwanag ang pagkakaiba ng sex at gender, at kung paano lumilitaw ang gender stereotype sa sitwasyong ito."),
+                        T("Sitwasyon: Mas mataas ang sahod ng isang lalaking empleyado kaysa sa babaeng kasamahan niya kahit pareho ang trabaho at kwalipikasyon nila. Anong prinsipyo ng gender equality ang nalalabag, at ano ang dapat mangyari?"),
+                        T("Sitwasyon: Tatlong pangyayari: (a) hindi pinag-aral sa kolehiyo ang anak na babae dahil 'mag-aasawa rin naman'; (b) pinagtawanan at tinawag na 'bakla' ang batang lalaking mahilig sumayaw; (c) hindi tinanggap ang babaeng aplikante sa construction. Tukuyin kung alin ang nangyari sa tahanan, paaralan, at trabaho, at ipaliwanag kung bakit ito diskriminasyon."),
+                        T("Sitwasyon: Sinipulan at pinagsalitaan ng malisyoso ng ilang lalaki si Nina habang pauwi. Paano siya pinoprotektahan ng Safe Spaces Act (RA 11313), at paano naman pinoprotektahan ng Magna Carta of Women (RA 9710) ang mga kababaihan sa trabaho at edukasyon?"),
+                        T("Sitwasyon: Gusto ni Paolo na maging nars at gusto ni Lea na maging inhinyero, ngunit sinabihan silang 'hindi iyon trabaho para sa inyo.' Paano nakaaapekto ang gender stereotypes sa kanilang mga pagpili at oportunidad? Ano ang ipapayo mo sa kanila?")
                     ]
                 },
                 {
                     topic: "Pagbabago ng Klima: Mga Sanhi, Epekto, at Implikasyon sa Pamumuhay ng Tao",
                     questions: [
-                        T("Ano ang climate change at paano ito naiiba sa pang-araw-araw na pagbabago ng panahon (weather)?"),
-                        T("Ipaliwanag ang greenhouse effect at kung paano ito pinalalala ng gawain ng tao gaya ng pagsusunog ng fossil fuels at pagkakalbo ng kagubatan."),
-                        T("Ano-ano ang mga epekto ng climate change sa Pilipinas, tulad ng mas malalakas na bagyo, pagtaas ng antas ng dagat, at matinding tagtuyot?"),
-                        T("Paano naaapektuhan ng climate change ang kabuhayan ng mga magsasaka at mangingisda?"),
-                        T("Ano ang pagkakaiba ng mitigation at adaptation bilang tugon sa climate change? Magbigay ng halimbawa ng bawat isa.")
+                        T("Sitwasyon: Mainit at walang ulan ngayong linggo sa inyong lugar, at sabi ng kaklase mo, 'Climate change na 'yan!' Ipaliwanag ang pagkakaiba ng weather at climate change, at kung tama ba ang kaklase mo."),
+                        T("Sitwasyon: Dumarami ang sasakyan at pabrika sa lungsod, at kinakalbo ang bundok para gawing subdivision. Ipaliwanag ang greenhouse effect at kung paano ito pinalalala ng mga gawaing ito ng tao."),
+                        T("Sitwasyon: Sunod-sunod ang malalakas na bagyo, tumataas ang tubig-dagat sa baybaying barangay, at may matinding tagtuyot sa kabilang probinsya. Ipaliwanag kung paano ipinakikita nito ang epekto ng climate change sa Pilipinas."),
+                        T("Sitwasyon: Parehong bumaba ang kita ngayong taon ni Mang Isko na mangingisda at ni Aling Nena na magsasaka dahil sa pabago-bagong panahon. Ipaliwanag kung paano naaapektuhan ng climate change ang kabuhayan ng bawat isa."),
+                        T("Sitwasyon: May dalawang plano ang barangay: (a) magtanim ng mga puno at gumamit ng solar panels; (b) magtayo ng seawall at magtanim ng palay na matibay sa tagtuyot. Tukuyin kung alin ang mitigation at alin ang adaptation, at ipaliwanag.")
                     ]
                 }
             ]
@@ -2628,91 +2647,91 @@
                 {
                     topic: "Ugnayan ng Kahirapan, Kawalan ng Trabaho, at Migrasyon",
                     questions: [
-                        C("Paano nauugnay ang kawalan ng trabaho sa kahirapan?", [
-                            "Kapag walang trabaho, walang regular na kita ang pamilya kaya nahihirapan itong tugunan ang pangunahing pangangailangan.",
-                            "Walang kaugnayan ang trabaho sa kalagayang pangkabuhayan ng pamilya.",
-                            "Yumayaman ang pamilya kapag walang trabaho ang mga miyembro nito."
+                        C("Sitwasyon: Nawalan ng trabaho sa pabrika ang tatay ni Rina at hindi na sila makabili ng sapat na pagkain. Paano magkaugnay ang kawalan ng trabaho at kahirapan?", [
+                            "Nawala ang regular na kita ng pamilya, kaya nahirapan silang tugunan ang pangangailangan.",
+                            "Lumaki ang kita ng pamilya dahil may oras sa bahay, kaya nakabibili sila ng maraming pagkain.",
+                            "Walang kaugnayan ang trabaho sa kalagayan ng pamilya, kaya iba ang dahilan ng kakulangan nila."
                         ], 0),
-                        C("Bakit maraming Pilipino ang pinipiling magtrabaho sa ibang bansa?", [
-                            "Dahil walang trabaho sa ibang bansa.",
-                            "Dahil sa kakulangan ng sapat na trabaho at mababang sahod sa bansa (push factor) at mas mataas na sahod sa ibang bansa (pull factor).",
-                            "Dahil ipinagbabawal ng batas ang pagtatrabaho sa Pilipinas."
+                        C("Sitwasyon: Piniling magtrabaho bilang kasambahay sa Dubai ang nanay ni Carlo dahil mababa ang sahod sa kanilang probinsya. Anong mga salik ang nagpapaliwanag nito?", [
+                            "Push factor ang mataas na sahod sa probinsya at pull factor ang kakulangan ng trabaho sa ibang bansa.",
+                            "Pull factor ang mababang sahod sa probinsya at push factor ang mas mataas na sahod sa ibang bansa.",
+                            "Push factor ang mababang sahod sa probinsya at pull factor ang mas mataas na sahod sa ibang bansa."
+                        ], 2),
+                        C("Sitwasyon: Lumuwas sa Maynila ang maraming taga-probinsya para maghanap ng trabaho, ngunit kulang ang trabaho at pabahay kaya nagtayo sila ng barong-barong sa tabi ng riles. Ano ang ugnayan ng migrasyon at informal settlements?", [
+                            "Lumiliit ang populasyon ng lungsod dahil sa migrasyon, kaya dumarami ang bakanteng bahay at lupa roon.",
+                            "Mas mabilis dumami ang tao kaysa trabaho at pabahay, kaya lumalaki ang informal settlements doon.",
+                            "Hiwalay ang migrasyon sa pabahay, dahil hindi nakasalalay sa trabaho ang pagpili ng tirahan ng tao."
                         ], 1),
-                        C("Ano ang ugnayan ng migrasyon mula probinsya patungong lungsod (rural-urban migration) at paglaki ng informal settlements?", [
-                            "Mas mabilis dumami ang naninirahan sa lungsod kaysa sa kakayahan nitong magbigay ng trabaho at pabahay.",
-                            "Lumiliit ang populasyon ng lungsod kapag may migrasyon.",
-                            "Walang kaugnayan ang migrasyon sa pabahay sa lungsod."
+                        C("Sitwasyon: Nakapagpatayo ng bahay at napag-aral ang mga anak ng isang OFW dahil sa padala niya, ngunit kaunti pa rin ang trabaho sa kanilang bayan. Alin ang mas wastong pagsusuri?", [
+                            "Natutulungan ng remittances ang pamilya, ngunit nananatili ang kahirapan kung kulang ang trabaho.",
+                            "Lubos nang nalulutas ng remittances ang kahirapan ng bayan, kaya hindi na kailangan ng trabaho.",
+                            "Hindi nakatutulong sa pamilya ang remittances, kaya hindi nito napag-aaral ang mga anak ng OFW."
                         ], 0),
-                        C("Paano nakatutulong ang remittances ng mga OFW ngunit hindi lubusang nalulutas ang kahirapan?", [
-                            "Nalulutas nito ang lahat ng suliranin ng bansa.",
-                            "Natutugunan nito ang pangangailangan ng pamilya, ngunit kung walang sapat na lokal na trabaho at pag-unlad, nananatili ang ugat ng suliranin.",
-                            "Wala itong naitutulong sa pamilya ng OFW."
-                        ], 1),
-                        C("Alin ang pinakamahusay na naglalarawan sa siklo (cycle) ng kahirapan, kawalan ng trabaho, at migrasyon?", [
-                            "Walang kaugnayan ang tatlong ito sa isa't isa.",
-                            "Ang migrasyon lamang ang sanhi ng kahirapan.",
-                            "Nililimitahan ng kahirapan ang edukasyon at trabaho, na nagtutulak sa migrasyon, at ang pag-alis ng mga manggagawa ay maaaring magpahina sa lokal na ekonomiya."
-                        ], 2)
+                        C("Sitwasyon: Hindi nakatapos ng pag-aaral si Mia dahil sa kahirapan, kaya mababang trabaho ang nakuha niya at nagpasya siyang mangibang-bansa. Alin ang pinakatamang paglalarawan sa siklo?", [
+                            "Ang migrasyon ang tanging sanhi ng kahirapan, kaya hiwalay ang edukasyon at trabaho sa kalagayan nito.",
+                            "Nililimitahan ng kahirapan ang edukasyon at trabaho, na nagtutulak sa migrasyon at nagpapahina sa ekonomiya.",
+                            "Magkakahiwalay ang kahirapan, trabaho, at migrasyon, kaya hindi nakaaapekto ang isa sa iba pang suliranin."
+                        ], 1)
                     ]
                 },
                 {
                     topic: "Epekto ng mga Isyung Pangkapaligiran sa Kalusugan, Kabuhayan, at Edukasyon",
                     questions: [
-                        C("Paano naaapektuhan ng polusyon sa hangin ang kalusugan ng tao?", [
-                            "Nagdudulot ito ng mga sakit sa baga at paghinga tulad ng hika.",
-                            "Lumalakas ang resistensya ng katawan.",
-                            "Wala itong epekto sa kalusugan."
-                        ], 0),
-                        C("Paano naaapektuhan ng pagkasira ng coral reefs at polusyon sa dagat ang mga mangingisda?", [
-                            "Dumarami ang kanilang huli.",
-                            "Bumababa ang huling isda kaya lumiliit ang kanilang kita.",
-                            "Walang epekto sa kanilang kabuhayan."
+                        C("Sitwasyon: Madalas dalhin sa health center ang mga bata sa barangay na malapit sa tambakan na araw-araw may usok. Paano naaapektuhan ang kalusugan nila at bakit?", [
+                            "Lumalakas ang resistensya nila dahil nasasanay ang katawan, kaya bihira silang magkasakit sa baga.",
+                            "Nalalanghap nila ang maruming usok, kaya nagkakaroon sila ng hika at iba pang sakit sa paghinga.",
+                            "Hindi apektado ng usok ang kalusugan nila, kaya iba ang dahilan ng pagpunta nila sa health center."
                         ], 1),
-                        C("Paano nakaaapekto ang malalakas na bagyo at pagbaha sa edukasyon?", [
-                            "Nadadagdagan ang araw ng pasok sa paaralan.",
-                            "Walang epekto ito sa pag-aaral.",
-                            "Nasususpinde ang klase, nasisira ang mga paaralan at kagamitan, at ginagamit ang paaralan bilang evacuation center."
-                        ], 2),
-                        C("Ano ang ugnayan ng maruming tubig at pagkalat ng sakit?", [
-                            "Ang kontaminadong tubig, lalo na tuwing baha, ay maaaring magdulot ng sakit tulad ng diarrhea, cholera, at leptospirosis.",
-                            "Nagpapalakas ng katawan ang maruming tubig.",
-                            "Walang kaugnayan ang tubig sa kalusugan."
+                        C("Sitwasyon: Namatay ang malaking bahagi ng coral reef sa bayan ni Mang Jose dahil sa polusyon at dinamita, at kaunti na lang ang nahuhuli niya. Ano ang epekto nito sa kabuhayan?", [
+                            "Bumababa ang huli dahil nawalan ng tirahan ang isda, kaya lumiliit ang kita nila.",
+                            "Dumarami ang huli dahil lumalawak ang mapaglalayagan, kaya lumalaki ang kita nila.",
+                            "Hindi nagbabago ang kita dahil lumilipat sa ibang uri ng isda ang mga mangingisda."
                         ], 0),
-                        C("Paano naaapektuhan ng El Niño ang kabuhayan ng mga magsasaka?", [
-                            "Mas dumarami ang kanilang ani.",
-                            "Ang matinding tagtuyot ay nagpapababa ng ani at kita ng mga magsasaka.",
-                            "Wala itong epekto sa pagsasaka."
-                        ], 1)
+                        C("Sitwasyon: Binaha ang paaralan sa kasagsagan ng bagyo, nasira ang mga upuan at aklat, at ginawang evacuation center ang mga silid-aralan. Paano naapektuhan ang edukasyon?", [
+                            "Nadagdagan ang araw ng klase dahil ginamit ang paaralan, kaya mas natuto ang mga estudyante.",
+                            "Hindi apektado ang pag-aaral, dahil madaling napapalitan ang mga kagamitan pagkatapos ng bagyo.",
+                            "Nasuspinde ang klase at nasira ang kagamitan, kaya naantala ang pag-aaral ng mga estudyante roon."
+                        ], 2),
+                        C("Sitwasyon: Matapos ang malakas na baha, maraming residente ang nilagnat at nagtae dahil uminom sila ng tubig na nahaluan ng baha. Ano ang ugnayan ng maruming tubig at sakit?", [
+                            "Nakapagpapalakas ng katawan ang maruming tubig, kaya mabilis ding gumaling ang mga nagkasakit doon.",
+                            "May mikrobyo ang maruming tubig na nagdudulot ng diarrhea at leptospirosis, kaya kumalat ito.",
+                            "Hindi sanhi ng tubig ang pagkakasakit, dahil sa init ng panahon galing ang lagnat at pagtatae nila."
+                        ], 1),
+                        C("Sitwasyon: Dahil sa El Niño, ilang buwang walang ulan at natuyot ang palayan ni Aling Rosa. Paano naapektuhan ang kabuhayan niya?", [
+                            "Tumaas ang ani dahil sa init ng araw, kaya lumaki ang kita at pambili ng pangangailangan ng pamilya.",
+                            "Hindi naapektuhan ang pagsasaka, dahil hindi nakasalalay sa dami ng tubig ang paglago ng palay.",
+                            "Bumaba ang ani dahil sa tagtuyot, kaya nabawasan ang kita at pambili ng pangangailangan ng pamilya."
+                        ], 2)
                     ]
                 },
                 {
                     topic: "Kaugnayan ng Aktibong Pagkamamamayan sa Mabuting Pamamahala at Pag-unlad ng Pamayanan",
                     questions: [
-                        C("Ano ang ugnayan ng aktibong pagkamamamayan at mabuting pamamahala?", [
-                            "Kapag nakikilahok ang mamamayan, nagiging mas bukas, may pananagutan, at tumutugon ang pamahalaan.",
-                            "Walang kaugnayan ang mamamayan sa pamamahala.",
-                            "Humihina ang pamahalaan kapag nakikilahok ang mamamayan."
-                        ], 0),
-                        C("Paano nakatutulong ang matalinong pagboto sa pag-unlad ng pamayanan?", [
-                            "Hindi ito nakatutulong sa anumang paraan.",
-                            "Nakapipili ng mga lider na may kakayahan at integridad na magpapatupad ng mabubuting programa.",
-                            "Nakatutulong lamang ito kung ang ibinoto ay may pinakamaraming pera."
-                        ], 1),
-                        C("Sa pamamagitan ng Sangguniang Kabataan (SK), paano nakikilahok ang kabataan sa pamamahala?", [
-                            "Sumusunod lamang sila sa utos ng mga nakatatanda.",
-                            "Wala silang papel sa pamamahala ng barangay.",
-                            "Nakapagmumungkahi at nakapagpapatupad sila ng mga programa para sa kabataan sa barangay."
+                        C("Sitwasyon: Dumalo ang mga residente sa pulong ng barangay at nagtanong tungkol sa paggamit ng pondo. Mula noon, naglalabas na ng ulat ang kapitan. Ano ang ugnayan nito?", [
+                            "Humina ang pamahalaan nang makialam ang mamamayan, kaya nahirapan ang kapitan na maglingkod.",
+                            "Hindi magkaugnay ang pakikilahok at pamamahala, kaya nagkataon lamang ang paglalabas ng ulat.",
+                            "Dahil nakilahok ang mamamayan, naging bukas at may pananagutan ang pamahalaan sa pondo."
                         ], 2),
-                        C("Ano ang maaaring mangyari kapag walang pakialam ang mamamayan sa mga gawain ng pamahalaan?", [
-                            "Mas malaki ang posibilidad ng katiwalian at maling paggamit ng pondo dahil walang nagbabantay.",
-                            "Mas gumaganda ang serbisyo ng pamahalaan.",
-                            "Walang anumang mangyayari."
+                        C("Sitwasyon: Dalawa ang kandidato sa eleksiyon: isang may rekord ng tapat na paglilingkod, at isang namimigay ng pera kapalit ng boto. Paano nakatutulong sa pamayanan ang matalinong pagboto?", [
+                            "Pipili ng namimigay ng pera, dahil ang may maibibigay na marami ang tiyak na makapag-uunlad.",
+                            "Pipili ng may kakayahan at integridad, dahil sila ang magpapatupad ng mabubuting programa.",
+                            "Hindi na lang boboto, dahil pareho ang kalalabasan kahit sino pa ang maupong lider sa bayan."
+                        ], 1),
+                        C("Sitwasyon: Nagmungkahi ang SK ng livelihood training para sa kabataan at naipatupad ito sa barangay. Paano ipinakikita nito ang pakikilahok ng kabataan sa pamamahala?", [
+                            "Nakapagmungkahi at nakapagpatupad ng programa ang kabataan sa barangay sa pamamagitan ng SK.",
+                            "Sumunod lang ang kabataan sa utos ng matatanda dahil wala silang bahagi sa pagpapasya sa barangay.",
+                            "Walang papel ang kabataan sa barangay dahil proyekto ng mga nakatatanda ang pamamahala roon."
                         ], 0),
-                        C("Paano nauugnay ang bayanihan o bolunterismo sa pag-unlad ng pamayanan?", [
-                            "Hadlang ito sa pag-unlad ng pamayanan.",
-                            "Napagtutulungan ang mga proyekto at suliranin, kaya mas mabilis ang pag-unlad.",
-                            "Walang kaugnayan ang bayanihan sa pag-unlad."
-                        ], 1)
+                        C("Sitwasyon: Walang residenteng nagbabantay sa proyekto ng munisipyo, at bigla na lang nawala ang bahagi ng pondo para sa kalsada. Ano ang maaaring ipaliwanag dito?", [
+                            "Gumaganda ang serbisyo kapag walang nagbabantay, dahil nakatutok na ang pamahalaan sa trabaho nito.",
+                            "Hindi mahalaga ang pagbabantay ng mamamayan, dahil likas na tama ang paggamit ng lahat ng pondo.",
+                            "Lumalaki ang posibilidad ng katiwalian kapag walang mamamayang nagbabantay sa paggamit ng pondo."
+                        ], 2),
+                        C("Sitwasyon: Nagkaisa ang mga residente na maglinis ng kanal at magtayo ng tulay na kawayan nang libre. Paano nauugnay ang bayanihan sa pag-unlad ng pamayanan?", [
+                            "Napagtutulungan ang mga proyekto at suliranin, kaya mas mabilis at mas matibay ang pag-unlad nito.",
+                            "Naaantala ang pag-unlad dahil sa bayanihan, dahil mas mabilis kung pamahalaan ang gagawa ng lahat.",
+                            "Hindi nakapagbabago ang bayanihan sa pamayanan, dahil maliit na bagay lang ang naitutulong nito."
+                        ], 0)
                     ]
                 }
             ]
@@ -2727,91 +2746,91 @@
                 {
                     topic: "Mga Paraan ng Paglutas sa Suliranin ng Basura sa Pamayanan",
                     questions: [
-                        C("Alin ang tamang 3Rs sa pamamahala ng basura?", [
-                            "Recycle, Reject, Remove",
-                            "Reduce, Reuse, Recycle",
-                            "Reuse, Refill, Return"
-                        ], 1),
-                        C("Ayon sa Ecological Solid Waste Management Act (RA 9003), ano ang dapat gawin sa basura bago ito kolektahin?", [
-                            "Pagsama-samahin ang lahat ng basura sa iisang supot.",
-                            "Sunugin ito sa bakuran.",
-                            "Paghiwalayin (segregation) ito sa nabubulok, nare-recycle, residual, at special waste."
-                        ], 2),
-                        C("Ano ang tungkulin ng Materials Recovery Facility (MRF) sa barangay?", [
-                            "Dito pinaghihiwalay, iniipon, at pinoproseso ang mga nare-recycle at nabubulok na basura.",
-                            "Tapunan ito ng lahat ng uri ng basura nang walang paghihiwalay.",
-                            "Lugar ito para sa pagsusunog ng basura."
+                        C("Sitwasyon: Nais ni Ana na bawasan ang basura sa kanilang tahanan gamit ang 3Rs. Alin sa mga gawain niya ang halimbawa ng 'Reuse'?", [
+                            "Ginagawang paso ng halaman ang mga lumang lata at bote, sa halip na itapon ang mga ito.",
+                            "Bumibili ng maraming plastik na lalagyan, para may mapaglagyan ng pagkain araw-araw.",
+                            "Sinusunog ang lumang papel at plastik sa bakuran, upang mabilis na maubos ang basura."
                         ], 0),
-                        C("Ano ang pinakamahusay na solusyon sa labis na plastik na basura sa inyong paaralan?", [
-                            "Magdagdag lamang ng mas maraming basurahan.",
-                            "Bawasan ang single-use plastic, gumamit ng reusable na lalagyan, at magkaroon ng recycling o ecobrick program.",
-                            "Ilibing ang mga plastik sa likod ng paaralan."
+                        C("Sitwasyon: Sa isang barangay, iisang supot ang pinaglalagyan ng nabubulok, plastik, at bubog ng bawat bahay. Ayon sa RA 9003, ano ang dapat gawin?", [
+                            "Ipagpatuloy ang pagsasama-sama, dahil mas mabilis makolekta ng trak ang basurang nasa iisang supot.",
+                            "Paghiwa-hiwalayin ang nabubulok, nare-recycle, residual, at special waste bago ito kolektahin.",
+                            "Sunugin ang lahat ng basura sa bakuran, dahil iyon ang pinakamabilis na paraan ng pagtatapon nito."
                         ], 1),
-                        C("Bilang mag-aaral, ano ang pinakaepektibong maitutulong mo sa suliranin ng basura?", [
-                            "Hintayin na lamang na kumilos ang pamahalaan.",
-                            "Ipaubaya na lamang ang lahat sa mga kolektor ng basura.",
-                            "Magsimula sa sarili—magsegregate sa bahay, iwasan ang single-use plastic, at hikayatin ang pamilya na gawin din ito."
-                        ], 2)
+                        C("Sitwasyon: May bagong Materials Recovery Facility (MRF) sa barangay at dinadala roon ang mga nakolektang bote, karton, at dahon. Ano ang tungkulin nito?", [
+                            "Dito itinatapon ang lahat ng uri ng basura nang walang paghihiwalay para maging iisa ang tapunan.",
+                            "Dito sinusunog ang mga nakolektang basura upang mabilis na mawala ang amoy at dami nito sa barangay.",
+                            "Dito pinaghihiwalay, iniipon, at pinoproseso ang mga nare-recycle at nabubulok na basura ng barangay."
+                        ], 2),
+                        C("Sitwasyon: Dumarami ang plastik na balot at bote sa canteen ng inyong paaralan. Alin ang pinakamabisang solusyon at bakit?", [
+                            "Magdagdag ng maraming basurahan, dahil ang dami ng basurahan ang magpapababa sa dami ng plastik.",
+                            "Ibaon ang mga plastik sa likod ng paaralan, dahil mawawala na ang basura sa paningin ng lahat.",
+                            "Bawasan ang single-use plastic at magtayo ng ecobrick program, dahil nalulutas ito sa pinagmulan."
+                        ], 2),
+                        C("Sitwasyon: Mag-aaral ka at nais mong makatulong sa suliranin ng basura, ngunit wala kang posisyon sa pamahalaan. Alin ang pinakamabisang gawin?", [
+                            "Maghintay na kumilos ang pamahalaan, dahil sila ang may tungkuling lutasin ang suliranin.",
+                            "Magsimula sa sarili: magsegregate, iwasan ang single-use plastic, at hikayatin ang pamilya.",
+                            "Ipaubaya sa kolektor ng basura ang lahat, dahil trabaho na nila ang pamamahala ng basura rito."
+                        ], 1)
                     ]
                 },
                 {
                     topic: "Mga Hakbang sa Pagtugon sa Bullying at Diskriminasyon sa Paaralan",
                     questions: [
-                        C("Anong batas ang nag-uutos sa mga paaralan na magkaroon ng patakaran laban sa bullying?", [
-                            "Anti-Bullying Act of 2013 (RA 10627)",
-                            "Ecological Solid Waste Management Act (RA 9003)",
-                            "Philippine Clean Air Act (RA 8749)"
-                        ], 0),
-                        C("Nakita mong binu-bully ang isang kaklase. Ano ang pinakamainam mong gawin?", [
-                            "Manood lamang at huwag makialam.",
-                            "Ipagtanggol siya sa ligtas na paraan at iulat agad sa guro, guidance counselor, o kinauukulan.",
-                            "I-video ang pangyayari at i-post sa social media."
+                        C("Sitwasyon: Nagreklamo ang isang magulang tungkol sa bullying at nagtanong kung anong batas ang nag-uutos sa paaralang magkaroon ng patakaran laban dito. Alin ang tamang sagot?", [
+                            "Ecological Solid Waste Management Act (RA 9003), na nag-uutos sa paaralang magkaroon ng programa sa basura.",
+                            "Anti-Bullying Act of 2013 (RA 10627), na nag-uutos sa paaralang magkaroon ng patakaran laban sa bullying.",
+                            "Philippine Clean Air Act (RA 8749), na nag-uutos sa paaralang magkaroon ng programa laban sa polusyon."
                         ], 1),
-                        C("Paano dapat tugunan ang cyberbullying?", [
-                            "Gumanti sa nang-aapi gamit ang masasakit na salita.",
-                            "Balewalain na lamang ito magpakailanman.",
-                            "Huwag tumugon sa nang-aapi, mag-save ng ebidensya (screenshot), i-block at i-report ang account, at sabihan ang mapagkakatiwalaang nakatatanda."
+                        C("Sitwasyon: Nakita mong sinisigawan at tinutulak ng grupo ng estudyante ang isang kaklase sa hallway. Ano ang pinakamainam mong gawin at bakit?", [
+                            "Manood at umiwas na lang, dahil baka madamay ka at lumala pa ang gulo kapag nakialam ka roon.",
+                            "Mag-video at i-post agad, dahil makikita ng marami ang ginagawa nila at mapapahiya ang grupo.",
+                            "Tumulong sa ligtas na paraan at iulat sa guro, dahil kailangang maprotektahan ang biktima."
                         ], 2),
-                        C("Alin ang hakbang na makapipigil sa diskriminasyon dahil sa kasarian, relihiyon, o pinagmulan sa paaralan?", [
-                            "Pagsasagawa ng mga programang nagtuturo ng paggalang sa pagkakaiba-iba at pagpapatupad ng malinaw na patakaran laban sa diskriminasyon.",
-                            "Paghihiwalay ng mga mag-aaral ayon sa kanilang pinagmulan.",
-                            "Hayaan na lamang ang mga mag-aaral na lutasin ito nang mag-isa."
+                        C("Sitwasyon: Gabi-gabing may nagpapadala kay Paolo ng mapanakit na mensahe sa messenger. Ano ang tamang hakbang at bakit?", [
+                            "I-save ang ebidensya, i-block at i-report ang account, at magsabi sa nakatatanda para makatulong.",
+                            "Gumanti ng mas masasakit na salita, dahil titigil ang nang-aapi kapag natakot na siya kay Paolo.",
+                            "Hayaan ito nang matagal, dahil mawawala rin ang problema kapag hindi niya ito binigyang-pansin."
                         ], 0),
-                        C("Ano ang papel ng guidance office sa pagtugon sa bullying?", [
-                            "Magparusa lamang sa nang-bully.",
-                            "Magbigay ng counseling at suporta sa biktima at sa nang-bully upang matugunan ang ugat ng pag-uugali.",
-                            "Wala itong papel sa ganitong mga isyu."
-                        ], 1)
+                        C("Sitwasyon: Iniiwasan ng ilang estudyante ang kaklaseng may ibang relihiyon at tinatawag itong 'kakaiba.' Alin ang hakbang ng paaralan na pinakamabisang pipigil sa diskriminasyon?", [
+                            "Paghiwalayin ang mga estudyante ayon sa relihiyon, dahil mababawasan ang away kapag magkakapareho ang magkakasama.",
+                            "Magpatupad ng malinaw na patakaran at programa ng paggalang sa pagkakaiba, dahil nababago nito ang pag-uugali.",
+                            "Hayaan silang ayusin ito nang sila-sila, dahil mas natututo ang mga estudyante kapag walang pakikialam ang guro."
+                        ], 1),
+                        C("Sitwasyon: Ipinatawag sa guidance office ang estudyanteng madalas mambu-bully at ang biktima nito. Ano ang papel ng guidance office?", [
+                            "Magbigay ng counseling sa biktima at sa nambu-bully upang matugunan ang ugat ng pag-uugali.",
+                            "Magparusa sa nambu-bully, dahil sapat na ang takot upang hindi na maulit ang kanyang ginawa.",
+                            "Hindi sakop ng guidance office ang bullying, dahil mga guro sa klase ang dapat humawak nito."
+                        ], 0)
                     ]
                 },
                 {
                     topic: "Pagbuo ng mga Programa para sa Pagtugon sa Kahirapan at Kawalan ng Oportunidad sa Kabataan",
                     questions: [
-                        C("Aling programa ng pamahalaan ang direktang tumutulong sa mahihirap na pamilya upang mapag-aral ang mga anak?", [
-                            "Pantawid Pamilyang Pilipino Program (4Ps), na nagbibigay ng conditional cash transfer kapalit ng pagpasok sa paaralan at pagpapatingin sa kalusugan.",
-                            "Pagtataas ng buwis sa mahihirap na pamilya.",
-                            "Pagsasara ng mga pampublikong paaralan."
-                        ], 0),
-                        C("Ano ang mabisang programa para sa mga out-of-school youth?", [
-                            "Hayaan na lamang silang hindi makapag-aral.",
-                            "Alternative Learning System (ALS) at skills training gaya ng mga kurso ng TESDA.",
-                            "Pagtatrabaho agad nang walang anumang pagsasanay."
-                        ], 1),
-                        C("Nais ng SK na bumuo ng programa laban sa kawalan ng oportunidad ng kabataan. Alin ang pinakaangkop?", [
-                            "Liga ng basketball lamang.",
-                            "Isang malaking concert para sa barangay.",
-                            "Livelihood at skills training, scholarship, at job fair para sa kabataan."
+                        C("Sitwasyon: May tatlong anak na nais pag-aralin si Aling Nena ngunit kulang ang kita niya. Aling programa ang direktang makatutulong sa kanya?", [
+                            "Dagdag-buwis, na kukuha ng pera sa mahihirap para magamit sa mga programang pang-edukasyon.",
+                            "Pagsasara ng paaralan, na magtitipid ng pondo ng pamahalaan para sa ibang programa ng bayan.",
+                            "4Ps, na nagbibigay ng cash grant kapalit ng pagpasok sa paaralan at pagpapatingin sa doktor."
                         ], 2),
-                        C("Bakit mahalagang isangkot ang kabataan mismo sa pagbuo ng mga programa para sa kanila?", [
-                            "Dahil sila ang nakaaalam ng tunay nilang pangangailangan, kaya mas angkop at epektibo ang programa.",
-                            "Dahil mas mura ito para sa pamahalaan.",
-                            "Hindi ito mahalaga dahil nakatatanda ang dapat magpasya."
+                        C("Sitwasyon: Maraming kabataan sa barangay ang tumigil sa pag-aaral at walang trabaho. Anong programa ang pinakaangkop para sa out-of-school youth?", [
+                            "ALS at skills training ng TESDA, dahil nabibigyan sila ng kaalaman at kasanayang magagamit sa trabaho.",
+                            "Pagpapahinga muna sa bahay, dahil makahahanap din sila ng trabaho kahit walang anumang pagsasanay.",
+                            "Agarang pagtatrabaho nang walang pagsasanay, dahil mas mabilis ang kita kaysa sa muling pag-aaral."
                         ], 0),
-                        C("Alin ang pangmatagalang solusyon sa kahirapan ng kabataan?", [
-                            "Pamimigay lamang ng ayuda tuwing may kalamidad.",
-                            "Pagbibigay ng de-kalidad na edukasyon at paglikha ng disenteng trabaho upang makaahon ang kabataan.",
-                            "Pagpapaalis sa lahat ng kabataan patungo sa ibang bansa."
-                        ], 1)
+                        C("Sitwasyon: Magpaplano ang SK ng programa para sa mga kabataang walang oportunidad. Alin ang pinakaangkop na proyekto?", [
+                            "Isang liga ng basketball sa barangay, dahil nagbibigay ito ng libangan at pagkakaisa.",
+                            "Livelihood at skills training, scholarship, at job fair, dahil nagbubukas ito ng pag-asa.",
+                            "Isang malaking concert sa barangay, dahil nagbibigay ito ng saya at pagkakataong magkita."
+                        ], 1),
+                        C("Sitwasyon: Bago ilunsad ang programa, nagpa-focus group muna ang SK sa mga kabataan ng barangay. Bakit mahalaga ang ginawa nilang ito?", [
+                            "Sila ang higit na nakaaalam ng tunay nilang pangangailangan, kaya mas angkop at mabisa ang programa.",
+                            "Mas mura ito sa pamahalaan, dahil hindi na kailangan ng malaking pondo kapag kabataan ang gumagawa.",
+                            "Hindi ito mahalaga, dahil ang mga nakatatanda ang dapat magpasya para sa lahat ng kabataan sa barangay."
+                        ], 0),
+                        C("Sitwasyon: Dalawang mungkahi ang inilatag sa konseho: ayuda tuwing may sakuna, o de-kalidad na edukasyon at disenteng trabaho. Alin ang pangmatagalang solusyon sa kahirapan ng kabataan?", [
+                            "Ayuda tuwing may sakuna, dahil agad nitong natutugunan ang pangangailangan ng bawat pamilya.",
+                            "Pagpapadala sa ibang bansa sa lahat ng kabataan, dahil mas mataas ang sahod doon kaysa rito.",
+                            "De-kalidad na edukasyon at disenteng trabaho, dahil nagbibigay ito ng paraan para makaahon."
+                        ], 2)
                     ]
                 }
             ]
@@ -2826,31 +2845,31 @@
                 {
                     topic: "Bakit Mahalaga ang Pakikilahok ng Mamamayan sa mga Usaping Panlipunan?",
                     questions: [
-                        T("Bakit mahalaga ang pakikilahok ng mamamayan sa mga usaping panlipunan? Ipaliwanag."),
-                        T("Magbigay ng tatlong paraan ng pakikilahok (hal. pagboto, pagdalo sa konsultasyon, bolunterismo, mapayapang pagpapahayag) at ipaliwanag ang kahalagahan ng bawat isa."),
-                        T("Paano makatutulong ang kabataan, kahit hindi pa botante, sa paglutas ng mga isyu sa pamayanan?"),
-                        T("Ano ang maaaring mangyari sa isang lipunan kung pipiliin ng nakararami na manahimik at hindi makialam? Pangatwiranan ang iyong sagot."),
-                        T("Pumili ng isang isyu sa inyong pamayanan at ipaliwanag kung paano ka makikilahok upang matugunan ito.")
+                        T("Sitwasyon: May pulong ang barangay tungkol sa pagpapagawa ng drainage, ngunit iilang residente lang ang dumalo at sabi ng iba, 'Bahala na sila.' Ano ang maaaring mangyari? Ipaliwanag kung bakit mahalaga ang pakikilahok ng mamamayan."),
+                        T("Sitwasyon: Nais mong makilahok sa pag-unlad ng iyong pamayanan. Pumili ng tatlong paraan ng pakikilahok (hal. pagboto, pagdalo sa konsultasyon, bolunterismo, mapayapang pagpapahayag) at ipaliwanag kung kailan at paano mo gagamitin ang bawat isa."),
+                        T("Sitwasyon: 16 anyos ka pa at hindi pa botante, ngunit lagi tuloy ang baha sa daan patungo sa inyong paaralan. Paano ka makatutulong sa paglutas nito? Magbigay ng tiyak na mga hakbang."),
+                        T("Sitwasyon: Sa isang bayan, piniling manahimik ng nakararami kahit may balitang maling paggamit ng pondo sa isang proyekto. Ano ang posibleng mangyari sa bayang iyon? Pangatwiranan ang iyong sagot."),
+                        T("Sitwasyon: Nalaman mong gagawing parking ng munisipyo ang bakanteng lote na ginagamit ng mga bata bilang palaruan. Ipaliwanag kung paano ka makikilahok upang maiparating ang saloobin ng pamayanan.")
                     ]
                 },
                 {
                     topic: "Paano Naaapektuhan ng Globalisasyon ang Pamumuhay at Pagkakakilanlan ng mga Pilipino?",
                     questions: [
-                        T("Paano naaapektuhan ng globalisasyon ang pang-araw-araw na pamumuhay ng mga Pilipino (pagkain, pananamit, teknolohiya, trabaho)?"),
-                        T("Ipaliwanag ang mabuti at di-mabuting epekto ng globalisasyon sa ekonomiya ng Pilipinas."),
-                        T("Paano naaapektuhan ng globalisasyon ang kultura at pagkakakilanlan ng mga Pilipino, gaya ng wika, musika, at kaugalian?"),
-                        T("Paano naging bahagi ng globalisasyon ang mga BPO at OFW, at ano ang epekto nito sa pamilyang Pilipino?"),
-                        T("Paano mapapanatili ng kabataang Pilipino ang sariling pagkakakilanlan habang nakikinabang sa globalisasyon? Pangatwiranan.")
+                        T("Sitwasyon: Sa isang araw ni Mia: kumain siya ng Korean ramen, nanood ng K-drama, gumamit ng banyagang app para sa online class, at umorder ng damit sa dayuhang online shop. Ipaliwanag kung paano naaapektuhan ng globalisasyon ang pang-araw-araw na pamumuhay ng mga Pilipino."),
+                        T("Sitwasyon: Nagbukas ng sangay sa inyong lungsod ang isang malaking dayuhang kumpanya at nagbigay ito ng trabaho, ngunit nalugi ang ilang lokal na tindahan. Ipaliwanag ang mabuti at di-mabuting epekto ng globalisasyon sa ekonomiya ng Pilipinas."),
+                        T("Sitwasyon: Mas gusto na ng ilang kabataan na mag-English at makinig ng banyagang musika kaysa gamitin ang sariling wika at katutubong awit. Paano naaapektuhan ng globalisasyon ang kultura at pagkakakilanlan ng mga Pilipino?"),
+                        T("Sitwasyon: Nagtatrabaho sa call center tuwing gabi si Ate Liza, at OFW sa Qatar ang tatay ni Ana. Ipaliwanag kung paano sila bahagi ng globalisasyon at ano ang epekto nito sa pamilyang Pilipino."),
+                        T("Sitwasyon: Nais mong makinabang sa globalisasyon (teknolohiya, trabaho, edukasyon) nang hindi nawawala ang pagiging Pilipino mo. Anong mga hakbang ang gagawin mo? Pangatwiranan.")
                     ]
                 },
                 {
                     topic: "Bakit Responsibilidad ng Bawat Mamamayan ang Pangangalaga sa Karapatang Pantao at Kalikasan?",
                     questions: [
-                        T("Bakit itinuturing na responsibilidad ng bawat mamamayan—hindi lamang ng pamahalaan—ang pangangalaga sa karapatang pantao?"),
-                        T("Bakit responsibilidad ng bawat isa ang pangangalaga sa kalikasan? Ipaliwanag."),
-                        T("Paano magkaugnay ang karapatang pantao at ang kalikasan? (Halimbawa: ang karapatan sa malinis at malusog na kapaligiran.)"),
-                        T("Magbigay ng mga tiyak na gawain na nagpapakita ng paggalang mo sa karapatan ng iba at pangangalaga sa kalikasan sa paaralan at tahanan."),
-                        T("Paano mo isasabuhay ang mga natutuhan mo sa AP-PULSE bilang isang aktibo at responsableng mamamayan?")
+                        T("Sitwasyon: May nakita kang kapitbahay na sinasaktan ng kanyang amo, ngunit sabi ng iba, 'Trabaho iyan ng pulis at ng gobyerno.' Bakit responsibilidad din ng bawat mamamayan—hindi lamang ng pamahalaan—ang pangangalaga sa karapatang pantao?"),
+                        T("Sitwasyon: Patuloy na nagtatapon ng basura sa ilog ang ilang residente at sabi nila, 'May maglilinis naman.' Bakit responsibilidad ng bawat isa ang pangangalaga sa kalikasan? Ipaliwanag."),
+                        T("Sitwasyon: Nagkasakit ang mga residente sa tabi ng pabrikang nagtatapon ng dumi sa ilog. Paano magkaugnay ang karapatang pantao (hal. ang karapatan sa malinis at malusog na kapaligiran) at ang pangangalaga sa kalikasan?"),
+                        T("Sitwasyon: Lider-estudyante ka at nais mong magsagawa ng programa sa paaralan. Magmungkahi ng mga tiyak na gawain na nagpapakita ng paggalang sa karapatan ng iba at pangangalaga sa kalikasan, sa paaralan at sa tahanan."),
+                        T("Sitwasyon: Sa pagtatapos ng AP-PULSE, tinanong ka ng guro kung paano mo gagamitin ang mga natutuhan mo. Ilarawan ang isang sitwasyon sa buhay mo kung saan ka kikilos bilang aktibo at responsableng mamamayan.")
                     ]
                 }
             ]
@@ -3966,6 +3985,7 @@
     }
 
     let recordsView = "list";
+    let lastFiltered = [];
 
     function moduleIndexOf(name) {
         const i = modules.findIndex(m => m.recordName === name);
@@ -3987,6 +4007,7 @@
         const byName = (a, b) => a.name.localeCompare(b.name) || a.className.localeCompare(b.className);
         const sorted = list.slice();
         if (mode === "name") sorted.sort((a, b) => byName(a, b) || byModuleLevel(a, b));
+        else if (mode === "class") sorted.sort((a, b) => a.className.localeCompare(b.className) || byName(a, b) || byModuleLevel(a, b));
         else if (mode === "recent") sorted.sort((a, b) => recordTime(b) - recordTime(a));
         else if (mode === "score") sorted.sort((a, b) => {
             const sa = a.score ?? -1, sb = b.score ?? -1;
@@ -4005,6 +4026,8 @@
         document.getElementById("bulkBar").classList.toggle("hidden", !isList);
         document.getElementById("studentProgressView").classList.toggle("hidden", isList);
         document.getElementById("sortRecords").classList.toggle("hidden", !isList);
+        document.getElementById("groupRecords").classList.toggle("hidden", !isList);
+        document.getElementById("filterStatus").classList.toggle("hidden", !isList);
         document.getElementById("sortStudents").classList.toggle("hidden", isList);
         document.getElementById("filterProgress").classList.toggle("hidden", isList);
         filterRecords();
@@ -4036,8 +4059,10 @@
             (levelVal === "ALL" || String(lvl) === levelVal);
         const filtering = moduleVal !== "ALL" || levelVal !== "ALL";
 
+        const classVal = document.getElementById("filterClass").value;
         let students = [...groups.values()].filter(g =>
-            g.name.toLowerCase().includes(searchVal) || g.className.toLowerCase().includes(searchVal)
+            (g.name.toLowerCase().includes(searchVal) || g.className.toLowerCase().includes(searchVal)) &&
+            (classVal === "ALL" || String(g.className || "").trim() === classVal)
         );
 
         if (progressVal !== "ALL") {
@@ -4117,12 +4142,44 @@
         });
     }
 
-    function renderRecords(recordsToDisplay = studentRecords, grouped = false) {
+    function groupInfo(rec, mode) {
+        if (mode === "module") {
+            const mIdx = moduleIndexOf(rec.module);
+            return { key: `${rec.module}|${rec.level}`, order: mIdx * 100 + Number(rec.level), mode };
+        }
+        if (mode === "class") return { key: `c|${String(rec.className || "").trim().toLowerCase()}`, order: 0, label: rec.className || "(Walang pangkat)", mode };
+        if (mode === "student") return { key: `s|${studentGroupKey(rec.name, rec.className)}`, order: 0, label: rec.name, sub: rec.className, mode };
+        if (mode === "status") {
+            const order = { "Kumpleto": 0, "Para sa Pagmamarka": 1, "May Rebisyon": 2 };
+            return { key: `t|${rec.status}`, order: order[rec.status] ?? 3, label: rec.status, mode };
+        }
+        return { key: "", order: 0, mode };
+    }
+
+    function groupedAverage(list) {
+        const scored = list.filter(r => r.score !== null && r.score !== undefined && r.score !== "");
+        return scored.length ? Math.round(scored.reduce((t, r) => t + Number(r.score), 0) / scored.length) + "%" : "—";
+    }
+
+    function renderRecords(recordsToDisplay = studentRecords, groupMode = "none") {
         const tbody = document.getElementById("recordsTableBody");
         tbody.innerHTML = "";
 
         const existing = new Set(studentRecords.map(r => String(r.id)));
         [...selectedIds].forEach(id => { if (!existing.has(id)) selectedIds.delete(id); });
+
+        const grouped = groupMode !== "none";
+        if (grouped) {
+            const info = new Map(recordsToDisplay.map(r => [r, groupInfo(r, groupMode)]));
+            const firstSeen = new Map();
+            recordsToDisplay.forEach((r, i) => { const k = info.get(r).key; if (!firstSeen.has(k)) firstSeen.set(k, i); });
+            recordsToDisplay = recordsToDisplay.slice().sort((a, b) => {
+                const ia = info.get(a), ib = info.get(b);
+                if (groupMode === "module" || groupMode === "status") return ia.order - ib.order;
+                return (ia.label || "").localeCompare(ib.label || "") || (ia.sub || "").localeCompare(ib.sub || "") || firstSeen.get(ia.key) - firstSeen.get(ib.key);
+            });
+        }
+
         visibleIds = recordsToDisplay.map(r => String(r.id));
         updateBulkBar();
 
@@ -4132,28 +4189,39 @@
             return;
         }
 
-        const groupCounts = {};
+        const groupLists = {};
         if (grouped) recordsToDisplay.forEach(r => {
-            const k = `${r.module}|${r.level}`;
-            groupCounts[k] = (groupCounts[k] || 0) + 1;
+            const k = groupInfo(r, groupMode).key;
+            (groupLists[k] = groupLists[k] || []).push(r);
         });
         let lastGroup = null;
 
         recordsToDisplay.forEach(rec => {
             if (grouped) {
-                const k = `${rec.module}|${rec.level}`;
+                const gi = groupInfo(rec, groupMode);
+                const k = gi.key;
                 if (k !== lastGroup) {
                     lastGroup = k;
-                    const mIdx = moduleIndexOf(rec.module);
-                    const mod = modules[mIdx];
+                    const list = groupLists[k];
+                    const n = list.length;
                     const gr = document.createElement("tr");
                     gr.className = "group-row";
-                    const n = groupCounts[k];
-                    gr.innerHTML = `<td colspan="8">
-                        ${mod ? `<span class="group-chip" style="background:${moduleColors[mod.letter]}">${mod.letter}</span>` : ""}${escapeHtml(rec.module)} · Level ${escapeHtml(rec.level)}
-                        <span class="group-topic">— ${escapeHtml(rec.topic || topicFor(rec.module, rec.level))}</span>
-                        <span class="group-count">${n} mag-aaral ang nakatapos</span>
-                    </td>`;
+                    const stats = `<span class="group-stats">Average: ${groupedAverage(list)} · Para sa pagmamarka: ${list.filter(r => r.status === "Para sa Pagmamarka" || r.score === null || r.score === undefined).length}</span>`;
+                    if (groupMode === "module") {
+                        const mod = modules[moduleIndexOf(rec.module)];
+                        gr.innerHTML = `<td colspan="8">
+                            ${mod ? `<span class="group-chip" style="background:${moduleColors[mod.letter]}">${mod.letter}</span>` : ""}${escapeHtml(rec.module)} · Level ${escapeHtml(rec.level)}
+                            <span class="group-topic">— ${escapeHtml(rec.topic || topicFor(rec.module, rec.level))}</span>
+                            <span class="group-count">${n} mag-aaral ang nakatapos</span>${stats}
+                        </td>`;
+                    } else {
+                        const noun = groupMode === "student" ? "level ang natapos" : "rekord";
+                        const icon = { class: "🏫", student: "👤", status: "🏷" }[groupMode];
+                        gr.innerHTML = `<td colspan="8">
+                            ${icon} ${escapeHtml(gi.label)}${gi.sub ? ` <span class="group-topic">— ${escapeHtml(gi.sub)}</span>` : ""}
+                            <span class="group-count">${n} ${noun}</span>${stats}
+                        </td>`;
+                    }
                     tbody.appendChild(gr);
                 }
             }
@@ -4288,17 +4356,38 @@
         }
     }
 
+    function refreshClassFilter() {
+        const sel = document.getElementById("filterClass");
+        const current = sel.value;
+        const names = [...new Set(studentRecords.map(r => String(r.className || "").trim()).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        const sig = names.join("|");
+        if (sel.dataset.sig !== sig) {
+            sel.innerHTML = `<option value="ALL">Lahat ng Baitang at Pangkat</option>` +
+                names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+            sel.dataset.sig = sig;
+            sel.value = names.includes(current) ? current : "ALL";
+        }
+    }
+
     function filterRecords() {
+        refreshClassFilter();
         const searchVal = document.getElementById("searchInput").value.toLowerCase();
         const moduleVal = document.getElementById("filterModule").value;
         const levelVal = document.getElementById("filterLevel").value;
+        const classVal = document.getElementById("filterClass").value;
+        const statusVal = document.getElementById("filterStatus").value;
 
         const filtered = studentRecords.filter(rec => {
             const matchesSearch = rec.name.toLowerCase().includes(searchVal) || rec.className.toLowerCase().includes(searchVal);
             const matchesModule = moduleVal === "ALL" || rec.module === moduleVal;
             const matchesLevel = levelVal === "ALL" || String(rec.level) === levelVal;
-            return matchesSearch && matchesModule && matchesLevel;
+            const matchesClass = classVal === "ALL" || String(rec.className || "").trim() === classVal;
+            const matchesStatus = recordsView === "students" || statusVal === "ALL" ||
+                rec.status === statusVal || (statusVal === "Para sa Pagmamarka" && (rec.score === null || rec.score === undefined));
+            return matchesSearch && matchesModule && matchesLevel && matchesClass && matchesStatus;
         });
+        lastFiltered = filtered;
 
         if (recordsView === "students") {
             renderStudentProgress(
@@ -4311,7 +4400,7 @@
         }
 
         const sortVal = document.getElementById("sortRecords").value;
-        renderRecords(sortRecordList(filtered, sortVal), sortVal === "module");
+        renderRecords(sortRecordList(filtered, sortVal), document.getElementById("groupRecords").value);
     }
 
     function openModal(id) {
@@ -4402,14 +4491,21 @@
         return `"${String(value ?? "").replace(/"/g, '""')}"`;
     }
 
-    function exportCSV() {
-        if (studentRecords.length === 0) {
+    function exportCSV(onlyFiltered = false) {
+        const source = onlyFiltered ? lastFiltered : studentRecords;
+        if (source.length === 0) {
             alert("Walang data na mai-export.");
             return;
         }
 
         let csv = "Pangalan,Baitang at Pangkat,Modyul,Level,Paksa,Iskor,Status,Mga Sagot,Notes\n";
-        sortRecordList(studentRecords, "name").forEach(r => {
+        const groupMode = onlyFiltered && recordsView === "list" ? document.getElementById("groupRecords").value : "none";
+        let rows = sortRecordList(source, onlyFiltered && recordsView === "list" ? document.getElementById("sortRecords").value : "name");
+        if (groupMode !== "none") {
+            const gi = r => groupInfo(r, groupMode);
+            rows = rows.slice().sort((a, b) => (gi(a).order - gi(b).order) || (gi(a).label || "").localeCompare(gi(b).label || "") || (gi(a).sub || "").localeCompare(gi(b).sub || ""));
+        }
+        rows.forEach(r => {
             csv += [r.name, r.className, r.module, r.level, r.topic, r.score ?? "", r.status, r.uAnswer, r.notes].map(csvCell).join(",") + "\n";
         });
 
@@ -4417,7 +4513,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "AP_PULSE_Student_Records.csv";
+        link.download = onlyFiltered ? "AP_PULSE_Student_Records_Filtered.csv" : "AP_PULSE_Student_Records.csv";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
